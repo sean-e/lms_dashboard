@@ -291,6 +291,54 @@ class ServerPlayerControl extends _ServerCommBase {
     });
   }
 
+  void advanceToNextSong(LmsPlayer p) async {
+    _selectedPlayer = p;
+    _sendPlayerCommand(_selectedPlayer.getAdvanceToNextSongCommandStr());
+  }
+
+  void playRandomTracks(LmsPlayer p) async {
+    _selectedPlayer = p;
+    _sendPlayerCommand(_selectedPlayer.getPlayRandomTracksCommandStr());
+  }
+
+  void playRandomAlbums(LmsPlayer p) async {
+    _selectedPlayer = p;
+    _sendPlayerCommand(_selectedPlayer.getPlayRandomAlbumsCommandStr());
+  }
+
+  void _sendPlayerCommand(String commandStr) async {
+    if (_serverConnectionIsOpen) {
+      logger.logActivity("request to send command $commandStr declined due to open connection");
+      return;
+    }
+
+    logger.reset("Activity:");
+    logger.logActivity("sending command $commandStr");
+    InternetAddress addr;
+    try {
+      addr = InternetAddress(appPrefs.serverIpAddr);
+    }
+    catch(e) {
+      logger.logActivity("$e");
+      return;
+    }
+
+    Duration timeoutVal = const Duration(seconds:10);
+    Socket.connect(addr, appPrefs.serverIpAddrPort, timeout:timeoutVal).then((Socket sock) {
+      _serverSocket = sock;
+      logger.logActivity("connected to LMS");
+      _serverConnectionIsOpen = true;
+      _serverSocket.listen(_serverPlayerControlDataHandler, 
+        onError: _serverSocketErrorHandler, 
+        onDone: _serverSocketDoneHandler, 
+        cancelOnError: true);
+      _serverSocket.write("$commandStr\n");
+    }).catchError((e) {
+      logger.logActivity("Unable to connect to LMS, error caught: $e");
+      _updateUi();
+    });
+  }
+
   void _serverPlayerControlDataHandler(Uint8List data) {
     if (!_serverConnectionIsOpen) {
       return;
@@ -306,7 +354,12 @@ class ServerPlayerControl extends _ServerCommBase {
       logger.logActivity("[server response] $txt");
       _serverSocket.write("${_selectedPlayer.getPlayCommandStr()}\n");
     }
-    else if (txt.startsWith(_selectedPlayer.getPowerOffCommandStr()) || txt.startsWith(_selectedPlayer.getPlayCommandStr())) {
+    else if (txt.startsWith(_selectedPlayer.getPowerOffCommandStr()) || 
+        txt.startsWith(_selectedPlayer.getPlayCommandStr()) ||
+        txt.startsWith(_selectedPlayer.getAdvanceToNextSongCommandStr()) ||
+        txt.startsWith(_selectedPlayer.getPlayRandomTracksCommandStr()) ||
+        txt.startsWith(_selectedPlayer.getPlayRandomAlbumsCommandStr())
+        ) {
       logger.logActivity("[server response] $txt");
       _serverConnectionIsOpen = false;
       _serverSocket.write("exit\n");

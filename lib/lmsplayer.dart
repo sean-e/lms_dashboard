@@ -30,6 +30,18 @@ class LmsPlayer {
     return "$playerId button stop";
   }
 
+  String getAdvanceToNextSongCommandStr() {
+    return "$playerId playlist index +1";
+  }
+
+  String getPlayRandomTracksCommandStr() {
+    return "$playerId randomplay tracks";
+  }
+
+  String getPlayRandomAlbumsCommandStr() {
+    return "$playerId randomplay albums";
+  }
+
   // Query strings include trailing space to fix returned text matching
   String getConnectedQueryStr() {
     return "$playerId connected ";

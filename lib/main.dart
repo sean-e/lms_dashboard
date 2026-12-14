@@ -241,7 +241,39 @@ class _DashboardHomePageState extends State<DashboardHomePage> {
                     children: [
                       const SizedBox(width: 20),
                       Text(currentPlayer.getNowPlaying()),
-                  ],),
+                    ],
+                  ),
+                if (currentPlayer.powerState == 1)
+                  Row(
+                    children: [
+                      const SizedBox(width: 20),
+                      if (currentPlayer.powerState == 1 && currentPlayer.currentMode == "play")
+                        OutlinedButton(
+                          onPressed: playerControl.isConnectionOpen() || (currentPlayer.powerState != 0 && currentPlayer.powerState != 1) ? null : () {
+                            playerControl.advanceToNextSong(currentPlayer);
+                          },
+                          child: 
+                          Text(">>"),
+                          ),
+                      if (currentPlayer.powerState == 1 && currentPlayer.currentMode == "play")
+                        const SizedBox(width: 10),
+                      OutlinedButton(
+                        onPressed: playerControl.isConnectionOpen() || (currentPlayer.powerState != 0 && currentPlayer.powerState != 1) ? null : () {
+                          playerControl.playRandomTracks(currentPlayer);
+                        },
+                        child: 
+                        Text("Random Tracks"),
+                        ),
+                      const SizedBox(width: 10),
+                      OutlinedButton(
+                        onPressed: playerControl.isConnectionOpen() || (currentPlayer.powerState != 0 && currentPlayer.powerState != 1) ? null : () {
+                          playerControl.playRandomAlbums(currentPlayer);
+                        },
+                        child: 
+                        Text("Random Albums"),
+                        ),
+                    ],
+                  ),
               ],),
               TextField(
                 controller: logger.getController(),
